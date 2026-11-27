@@ -6,7 +6,7 @@ export LANG=C.UTF-8
 export PYTHONIOENCODING=utf8
 
 cd /judge || exit
-/env/bin/pip3 install -q -e .
+[ -f /judge/dmoj.egg-info/PKG-INFO ] || /env/bin/pip3 install -q --no-build-isolation --no-deps -e .
 
 case "$1" in
 run) command=(/env/bin/dmoj) ;;

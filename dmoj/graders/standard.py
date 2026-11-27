@@ -203,12 +203,20 @@ class StandardGrader(BaseGrader):
         return error
 
     def _generate_binary(self) -> BaseExecutor:
-        binary = executors[self.language].Executor(
+        executor_cls = executors[self.language].Executor
+        kwargs = {
+            'hints': self.problem.config.hints or [],
+            'unbuffered': self.problem.config.unbuffered,
+        }
+        # Binary caching only exists for compiled executors. Script executors
+        # (Python, Pascal, ...) do not define `is_cached` and reject the
+        # keyword, which used to make every script submission fail with IE.
+        if getattr(executor_cls, 'is_cached', None) is not None:
+            kwargs['cached'] = True
+        binary = executor_cls(
             self.problem.id,
             self.source,
-            hints=self.problem.config.hints or [],
-            unbuffered=self.problem.config.unbuffered,
-            cached=True,
+            **kwargs,
         )
         return binary
 
